@@ -1,0 +1,20 @@
+http_address = "127.0.0.1:4180"
+upstreams = ["http://127.0.0.1:8501"]
+
+provider = "oidc"
+oidc_issuer_url = "${OIDC_ISSUER_URL}"
+client_id = "${OIDC_CLIENT_ID}"
+client_secret = "${OIDC_CLIENT_SECRET}"
+redirect_url = "https://${USER360_HOSTNAME}/oauth2/callback"
+
+email_domains = ["*"]
+allowed_groups = ["${OKTA_ALLOWED_GROUP}"]
+oidc_groups_claim = "groups"
+
+cookie_secret = "${COOKIE_SECRET}"
+cookie_secure = true
+cookie_httponly = true
+session_cookie_minimal = true
+pass_authorization_header = true
+set_xauthrequest = true
+skip_provider_button = true
