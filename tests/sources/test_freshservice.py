@@ -27,7 +27,7 @@ def test_transform_maps_fields_and_lowercases(fs):
     assert row["ticket_id"] == "4321"
     assert row["requester_email"] == "alice@example.com"
     assert row["subject"] == "Laptop is slow"
-    assert row["status"] == "Closed"  # FS code 2 maps to Closed
+    assert row["status"] == "Open"  # FS code 2 maps to Open
     assert row["priority"] == "Low"   # FS code 1 maps to Low
     assert row["sla_breached"] is False
     assert row["created_at"] == datetime(2026, 1, 10, 10, 0, tzinfo=timezone.utc)

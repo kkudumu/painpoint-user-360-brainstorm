@@ -76,12 +76,12 @@ def _live_is_fresher_than_snapshot(
     return head["LastModified"] >= snap["LastModified"]
 
 
-# Email column name differs by table.
-_EMAIL_COL: dict[str, str] = {
-    "users": "email",
-    "tickets": "requester_email",
-    "issues": "assignee_email",
-    "devices": "user_email",
+# Email column names differ by table.  Issues are matched by either assignee OR reporter.
+_EMAIL_COLS: dict[str, tuple[str, ...]] = {
+    "users": ("email",),
+    "tickets": ("requester_email",),
+    "issues": ("assignee_email", "reporter_email"),
+    "devices": ("user_email",),
 }
 
 
@@ -95,14 +95,32 @@ def _read_table_for_email(
 ) -> list[dict]:
     """Return rows for *email* from the live overlay or the latest snapshot."""
     if _live_is_fresher_than_snapshot(s3, bucket, table, email, snapshot_date):
-        return _read_parquet_from_s3(s3, bucket, s3_layout.live_key(table, email))
-    if not snapshot_date:
+        rows = _read_parquet_from_s3(s3, bucket, s3_layout.live_key(table, email))
+    elif not snapshot_date:
         return []
-    rows = _read_parquet_from_s3(
-        s3, bucket, s3_layout.snapshot_key(snapshot_date, table)
-    )
-    col = _EMAIL_COL.get(table, "email")
-    return [r for r in rows if (r.get(col) or "").lower() == email.lower()]
+    else:
+        rows = _read_parquet_from_s3(
+            s3, bucket, s3_layout.snapshot_key(snapshot_date, table)
+        )
+        cols = _EMAIL_COLS.get(table, ("email",))
+        em = email.lower()
+        rows = [r for r in rows if any((r.get(c) or "").lower() == em for c in cols)]
+
+    # For the users table: if the live overlay left manager_email unresolved
+    # (refresh_user doesn't do a second Okta call), fall back to the most recent
+    # snapshot's value so the field isn't permanently wiped.
+    if table == "users" and rows and rows[0].get("manager_email") is None and snapshot_date:
+        snap_rows = _read_parquet_from_s3(
+            s3, bucket, s3_layout.snapshot_key(snapshot_date, "users")
+        )
+        em = email.lower()
+        snap_match = next(
+            (r for r in snap_rows if (r.get("email") or "").lower() == em), None
+        )
+        if snap_match and snap_match.get("manager_email"):
+            rows[0]["manager_email"] = snap_match["manager_email"]
+
+    return rows
 
 
 # ---------------------------------------------------------------------------

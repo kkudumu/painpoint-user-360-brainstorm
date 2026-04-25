@@ -12,7 +12,7 @@ from user360.sources.base import Source
 # Freshservice ticket status codes — maps to schema's free-form `status` string.
 # If your FS instance uses different codes, update here. The schema field is a
 # free-form string, so the value just has to be human-readable.
-_STATUS = {2: "Closed", 3: "Pending", 4: "Resolved", 5: "Closed"}
+_STATUS = {2: "Open", 3: "Pending", 4: "Resolved", 5: "Closed"}
 _PRIORITY = {1: "Low", 2: "Medium", 3: "High", 4: "Urgent"}
 
 

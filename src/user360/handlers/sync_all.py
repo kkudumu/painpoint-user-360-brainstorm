@@ -58,7 +58,7 @@ def handler(event: dict, context) -> dict:
     now = datetime.now(timezone.utc)
 
     sources = _build_sources()
-    status = {"date": today, "completed_at": now.isoformat(), "sources": {}}
+    status = {"date": today, "sources": {}}
 
     raw_users: list[dict] = []
     user_rows: list[dict] = []
@@ -105,6 +105,7 @@ def handler(event: dict, context) -> dict:
             info["error"] = str(e)
         status["sources"][src.source_name] = info
 
+    status["completed_at"] = datetime.now(timezone.utc).isoformat()
     s3.put_object(Bucket=bucket, Key=s3_layout.status_key(today), Body=json.dumps(status, default=str).encode())
     _delete_prefix(s3, bucket, "live/")
 
