@@ -1,0 +1,15 @@
+{
+  "key": "IT-42",
+  "fields": {
+    "project": {"key": "IT", "name": "IT Operations"},
+    "assignee": {"accountId": "5b10a", "emailAddress": "Alice@Example.com"},
+    "reporter": {"accountId": "5b10b", "emailAddress": "bob@example.com"},
+    "status": {"name": "In Progress"},
+    "issuetype": {"name": "Task"},
+    "priority": {"name": "Medium"},
+    "created": "2026-02-01T09:00:00.000+0000",
+    "updated": "2026-02-05T10:00:00.000+0000",
+    "resolutiondate": null,
+    "labels": ["mac", "tooling"]
+  }
+}
