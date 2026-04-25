@@ -51,3 +51,20 @@ def test_latest_snapshot_date_ignores_staging(bucket):
     s3.put_object(Bucket=bucket, Key="snapshots/dt=2026-04-25.staging/users.parquet", Body=b"x")
     s3.put_object(Bucket=bucket, Key="snapshots/dt=2026-04-24/users.parquet", Body=b"x")
     assert s3_layout.latest_snapshot_date(s3, bucket) == "2026-04-24"
+
+
+@mock_aws
+def test_latest_snapshot_date_none_when_only_staging(bucket):
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket=bucket)
+    s3.put_object(Bucket=bucket, Key="snapshots/dt=2026-04-26.staging/users.parquet", Body=b"x")
+    assert s3_layout.latest_snapshot_date(s3, bucket) is None
+
+
+@mock_aws
+def test_latest_snapshot_date_dedupes_multi_table_partition(bucket):
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket=bucket)
+    for table in ("users", "tickets", "issues", "devices"):
+        s3.put_object(Bucket=bucket, Key=f"snapshots/dt=2026-04-25/{table}.parquet", Body=b"x")
+    assert s3_layout.latest_snapshot_date(s3, bucket) == "2026-04-25"
