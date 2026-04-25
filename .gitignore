@@ -1,0 +1,32 @@
+# Brainstorm artifacts (visual companion screens, server state)
+.superpowers/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.eggs/
+build/
+dist/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# AWS / SAM artifacts
+.aws-sam/
+*.zip
+
+# Local data caches
+.duckdb_cache/
+*.duckdb
