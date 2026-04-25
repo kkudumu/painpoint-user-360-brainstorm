@@ -1,5 +1,4 @@
 """Pytest config: mocks AWS regions and isolates env from the host."""
-import os
 import pytest
 
 
