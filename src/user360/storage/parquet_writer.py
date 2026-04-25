@@ -23,10 +23,13 @@ def write_parquet(s3, bucket: str, key: str, rows: list[dict], schema: pa.Schema
 
     buf = io.BytesIO()
     pq.write_table(table, buf, compression="snappy")
-    buf.seek(0)
 
     tmp_key = f"{key}.tmp"
     s3.put_object(Bucket=bucket, Key=tmp_key, Body=buf.getvalue())
-    s3.copy_object(Bucket=bucket, Key=key, CopySource={"Bucket": bucket, "Key": tmp_key})
-    s3.delete_object(Bucket=bucket, Key=tmp_key)
+    try:
+        s3.copy_object(Bucket=bucket, Key=key, CopySource={"Bucket": bucket, "Key": tmp_key})
+    finally:
+        # Always clean up tmp — even if copy_object failed, so a nightly job
+        # that errors mid-write doesn't leak orphaned .tmp objects forever.
+        s3.delete_object(Bucket=bucket, Key=tmp_key)
     return table.num_rows
