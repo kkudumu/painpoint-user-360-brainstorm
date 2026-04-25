@@ -23,3 +23,9 @@ try:
     cli.add_command(sync_cmd)
 except ImportError:
     pass
+try:
+    from user360.cli.trends import trends as trends_cmd
+
+    cli.add_command(trends_cmd)
+except ImportError:
+    pass
