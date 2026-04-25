@@ -1,6 +1,9 @@
 # Brainstorm artifacts (visual companion screens, server state)
 .superpowers/
 
+# Per-machine Claude Code settings
+.claude/
+
 # Python
 __pycache__/
 *.py[cod]
