@@ -75,23 +75,28 @@ def handler(event: dict, context) -> dict:
             s3.put_object(Bucket=bucket, Key=s3_layout.raw_key(src.source_name, today, "all"), Body=buf.getvalue())
 
             rows = [src.transform(r) for r in raw]
+            # Only sources whose transform() includes a synced_at field get the
+            # nightly run timestamp. Tickets/issues/devices schemas don't have
+            # synced_at, so write_parquet would reject the column.
             for row in rows:
                 if "synced_at" in row:
                     row["synced_at"] = now
 
             if src.table_name == "users":
                 raw_users = raw
-                user_rows = rows
+                user_rows = rows  # same list — _resolve_manager_emails mutates in place
                 _resolve_manager_emails(user_rows, raw_users)
-                rows = user_rows
 
             schema = schemas.SCHEMA_BY_TABLE[src.table_name]
             staging_key = s3_layout.snapshot_staging_key(today, src.table_name)
             write_parquet(s3, bucket, staging_key, rows, schema)
-            # Atomic promote: copy staging → final, then delete staging.
             final_key = s3_layout.snapshot_key(today, src.table_name)
-            s3.copy_object(Bucket=bucket, Key=final_key, CopySource={"Bucket": bucket, "Key": staging_key})
-            s3.delete_object(Bucket=bucket, Key=staging_key)
+            try:
+                s3.copy_object(Bucket=bucket, Key=final_key, CopySource={"Bucket": bucket, "Key": staging_key})
+            finally:
+                # Always remove staging — symmetric with parquet_writer's tmp cleanup.
+                # A failed copy still gets cleaned up so .staging keys don't accumulate.
+                s3.delete_object(Bucket=bucket, Key=staging_key)
 
             info["ok"] = True
             info["row_count"] = len(rows)
