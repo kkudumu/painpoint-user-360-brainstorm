@@ -1,0 +1,1 @@
+{"tickets": [{"id": 4321, "subject": "Laptop is slow", "status": 2, "priority": 1, "category": "Hardware", "group_name": "Helpdesk", "agent_email": "agent@example.com", "created_at": "2026-01-10T10:00:00Z", "resolved_at": "2026-01-12T15:00:00Z", "is_escalated": false, "tags": [], "requester": {"primary_email": "alice@example.com"}}]}
