@@ -1,0 +1,12 @@
+[
+  {
+    "id": "00uMGR",
+    "status": "ACTIVE",
+    "profile": {
+      "email": "mgr@example.com",
+      "firstName": "Mary", "lastName": "Manager",
+      "department": "IT", "title": "Director", "location": "NYC",
+      "hireDate": "2020-01-01"
+    }
+  }
+]
