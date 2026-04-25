@@ -1,0 +1,14 @@
+{
+  "id": "00u1abc",
+  "status": "ACTIVE",
+  "profile": {
+    "email": "Alice@Example.COM",
+    "firstName": "Alice",
+    "lastName": "Adams",
+    "department": "IT",
+    "title": "Engineer",
+    "location": "NYC",
+    "hireDate": "2024-01-15",
+    "managerId": "00uMGR"
+  }
+}

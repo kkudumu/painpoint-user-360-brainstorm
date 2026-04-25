@@ -1,0 +1,1 @@
+[{"device_id": "d1", "serial_number": "C02ABC", "user": {"email": "alice@example.com"}, "model": "MacBook Pro 14", "os_version": "14.4.1", "blueprint_name": "Engineering", "asset_tag": "AT-001", "last_check_in": "2026-04-20T08:30:00Z", "first_enrollment": "2024-02-01T12:00:00Z", "compliance_status": "compliant"}]

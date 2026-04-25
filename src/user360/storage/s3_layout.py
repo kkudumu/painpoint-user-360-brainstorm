@@ -1,0 +1,44 @@
+"""Single source of truth for S3 paths in the user360 bucket."""
+from __future__ import annotations
+
+
+def bucket_name(account_id: str) -> str:
+    return f"user360-{account_id}"
+
+
+def snapshot_key(date: str, table: str) -> str:
+    return f"snapshots/dt={date}/{table}.parquet"
+
+
+def snapshot_staging_key(date: str, table: str) -> str:
+    return f"snapshots/dt={date}.staging/{table}.parquet"
+
+
+def status_key(date: str) -> str:
+    return f"snapshots/dt={date}/_status.json"
+
+
+def live_key(table: str, email: str) -> str:
+    return f"live/{table}/{email.lower()}.parquet"
+
+
+def raw_key(source: str, date: str, name: str) -> str:
+    return f"raw/{source}/dt={date}/{name}.json.gz"
+
+
+def latest_snapshot_date(s3, bucket: str) -> str | None:
+    """Return the most recent dt=YYYY-MM-DD partition that is NOT a `.staging` prefix."""
+    paginator = s3.get_paginator("list_objects_v2")
+    dates: set[str] = set()
+    for page in paginator.paginate(Bucket=bucket, Prefix="snapshots/dt="):
+        for obj in page.get("Contents", []):
+            key = obj["Key"]
+            # key looks like "snapshots/dt=2026-04-25/users.parquet"
+            parts = key.split("/", 2)
+            if len(parts) < 2 or not parts[1].startswith("dt="):
+                continue
+            date_part = parts[1][len("dt="):]
+            if date_part.endswith(".staging"):
+                continue
+            dates.add(date_part)
+    return max(dates) if dates else None

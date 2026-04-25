@@ -1,0 +1,19 @@
+[Unit]
+Description=user360 Streamlit dashboard
+After=network.target
+
+[Service]
+Type=simple
+User=user360
+EnvironmentFile=/etc/user360/streamlit.env
+WorkingDirectory=/opt/user360
+ExecStart=/opt/user360/venv/bin/streamlit run /opt/user360/src/user360/dashboard/app.py \
+  --server.address 127.0.0.1 \
+  --server.port 8501 \
+  --server.headless true \
+  --browser.gatherUsageStats false
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
