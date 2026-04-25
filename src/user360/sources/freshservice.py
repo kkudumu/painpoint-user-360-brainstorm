@@ -50,9 +50,12 @@ class FreshserviceSource(Source):
 
     def fetch_one(self, email: str) -> Iterator[dict]:
         cutoff = (datetime.now(timezone.utc) - timedelta(days=365)).date().isoformat()
+        # Escape single quotes in the email address so the Freshservice query
+        # string stays well-formed for addresses like o'malley@corp.com.
+        safe_email = email.replace("'", "\\'")
         r = self._get(
             "/api/v2/tickets/filter",
-            params={"query": f'"requester_email:\'{email}\' AND created_at:>\'{cutoff}\'"', "include": "requester"},
+            params={"query": f'"requester_email:\'{safe_email}\' AND created_at:>\'{cutoff}\'"', "include": "requester"},
         )
         yield from r.json().get("tickets", [])
 

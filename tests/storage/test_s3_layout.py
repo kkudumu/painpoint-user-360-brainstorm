@@ -68,3 +68,21 @@ def test_latest_snapshot_date_dedupes_multi_table_partition(bucket):
     for table in ("users", "tickets", "issues", "devices"):
         s3.put_object(Bucket=bucket, Key=f"snapshots/dt=2026-04-25/{table}.parquet", Body=b"x")
     assert s3_layout.latest_snapshot_date(s3, bucket) == "2026-04-25"
+
+
+@mock_aws
+def test_latest_snapshot_date_malformed_partition_does_not_win(bucket):
+    """A manually created dt=9999-99-99 or dt=2026-13-01 partition must not
+    cause the function to return an invalid date that silently breaks callers.
+
+    Malformed partitions are excluded via the YYYY-MM-DD format check so that
+    lexicographic max() always operates on valid ISO-8601 dates only.
+    """
+    s3 = boto3.client("s3", region_name="us-east-1")
+    s3.create_bucket(Bucket=bucket)
+    s3.put_object(Bucket=bucket, Key="snapshots/dt=2026-04-25/users.parquet", Body=b"x")
+    s3.put_object(Bucket=bucket, Key="snapshots/dt=2026-13-01/users.parquet", Body=b"x")  # invalid month
+    s3.put_object(Bucket=bucket, Key="snapshots/dt=9999-99-99/users.parquet", Body=b"x")  # always largest
+    # Should still return the latest *valid* date, not a garbage string.
+    result = s3_layout.latest_snapshot_date(s3, bucket)
+    assert result == "2026-04-25"

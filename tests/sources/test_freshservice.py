@@ -62,3 +62,30 @@ def test_fetch_one_filters_by_requester_email(fs):
     rows = list(fs.fetch_one("alice@example.com"))
     assert len(rows) == 1
     assert rows[0]["requester"]["primary_email"] == "alice@example.com"
+
+
+@respx.mock
+def test_fetch_one_escapes_single_quote_in_email(fs):
+    """An email with a single quote (e.g. o'malley@corp.com) must not break the
+    Freshservice query string.  The outgoing query param must contain the escaped
+    form so the request is well-formed."""
+    captured: list[httpx.Request] = []
+
+    def _capture(request: httpx.Request, route) -> httpx.Response:
+        captured.append(request)
+        return httpx.Response(200, json={"tickets": []})
+
+    respx.get("https://acme.freshservice.com/api/v2/tickets/filter").mock(side_effect=_capture)
+    list(fs.fetch_one("o'malley@corp.com"))
+
+    assert len(captured) == 1
+    query_param = captured[0].url.params["query"]
+    # The single quote in the email address must be escaped — the raw ' char
+    # must not appear unescaped inside the inner quoted string.
+    assert "o\\'malley" in query_param, f"Expected escaped quote, got: {query_param!r}"
+
+
+def test_transform_unknown_status_code_emits_string(fs):
+    """Status code 6 (or any custom code) falls back to str(code), not None."""
+    row = fs.transform({"id": 99, "status": 6, "priority": 1, "tags": []})
+    assert row["status"] == "6"

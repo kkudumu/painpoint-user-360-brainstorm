@@ -1,0 +1,252 @@
+```mermaid
+graph TD
+    okup_e_1[okup(e]
+    cli_2[cli]
+    atus___3[atus()]
+    nc___4[nc()]
+    render_profile_5[render_profile]
+    evices__list_d_6[evices: list[d]
+    ickets__list_d_7[ickets: list[d]
+    sues__list_di_8[sues: list[di]
+    _build_sources_9[_build_sources]
+    _refresh_one_source_10[_refresh_one_source]
+    handler_11[handler]
+    _today_12[_today]
+    _build_sources_13[_build_sources]
+    _resolve_manager_emails_14[_resolve_manager_emails]
+    _delete_prefix_15[_delete_prefix]
+    handler_16[handler]
+    urce_A_17[urce(A]
+    init___s_18[init__(s]
+    tch_all_s_19[tch_all(s]
+    tch_one_s_20[tch_one(s]
+    ansform_s_21[ansform(s]
+    ad_secret_n_22[ad_secret(n]
+    eshserviceSource_S_23[eshserviceSource(S]
+    init___s_24[init__(s]
+    et_s_25[et(s]
+    tch_all_s_26[tch_all(s]
+    tch_one_s_27[tch_one(s]
+    ansform_s_28[ansform(s]
+    arse_ts_v_29[arse_ts(v]
+    JiraSource_30[JiraSource]
+    __init___31[__init__]
+    _get_32[_get]
+    fetch_all_33[fetch_all]
+    fetch_one_34[fetch_one]
+    _search_35[_search]
+    transform_36[transform]
+    _parse_ts_37[_parse_ts]
+    KandjiSource_38[KandjiSource]
+    __init___39[__init__]
+    _get_40[_get]
+    fetch_all_41[fetch_all]
+    fetch_one_42[fetch_one]
+    transform_43[transform]
+    _parse_ts_44[_parse_ts]
+    OktaSource_45[OktaSource]
+    __init___46[__init__]
+    _get_47[_get]
+    _fetch_groups_48[_fetch_groups]
+    fetch_all_49[fetch_all]
+    fetch_one_50[fetch_one]
+    transform_51[transform]
+    _parse_next_link_52[_parse_next_link]
+    get_con_53[get_con]
+    latest_snapshot_date_54[latest_snapshot_date]
+    _read_parquet_from_s3_55[_read_parquet_from_s3]
+    _live_is_fresher_than_snapshot_56[_live_is_fresher_than_snapshot]
+    _read_table_for_email_57[_read_table_for_email]
+    lookup_user_58[lookup_user]
+    write_parquet_59[write_parquet]
+    bucket_name_60[bucket_name]
+    snapshot_key_61[snapshot_key]
+    snapshot_staging_key_62[snapshot_staging_key]
+    status_key_63[status_key]
+    live_key_64[live_key]
+    raw_key_65[raw_key]
+    latest_snapshot_date_66[latest_snapshot_date]
+    _build_sources_9 --> JiraSource_30
+    _build_sources_9 --> KandjiSource_38
+    _build_sources_9 --> OktaSource_45
+    _refresh_one_source_10 --> fetch_one_34
+    _refresh_one_source_10 --> fetch_one_42
+    _refresh_one_source_10 --> fetch_one_50
+    _refresh_one_source_10 --> transform_36
+    _refresh_one_source_10 --> transform_43
+    _refresh_one_source_10 --> transform_51
+    _refresh_one_source_10 --> fetch_one_34
+    _refresh_one_source_10 --> fetch_one_42
+    _refresh_one_source_10 --> fetch_one_50
+    _refresh_one_source_10 --> transform_36
+    _refresh_one_source_10 --> transform_43
+    _refresh_one_source_10 --> transform_51
+    _refresh_one_source_10 --> fetch_one_34
+    _refresh_one_source_10 --> fetch_one_42
+    _refresh_one_source_10 --> fetch_one_50
+    _refresh_one_source_10 --> transform_36
+    _refresh_one_source_10 --> transform_43
+    _refresh_one_source_10 --> transform_51
+    _refresh_one_source_10 --> write_parquet_59
+    _refresh_one_source_10 --> live_key_64
+    _refresh_one_source_10 --> fetch_one_34
+    _refresh_one_source_10 --> fetch_one_42
+    _refresh_one_source_10 --> fetch_one_50
+    _refresh_one_source_10 --> transform_36
+    _refresh_one_source_10 --> transform_43
+    _refresh_one_source_10 --> transform_51
+    handler_11 --> _build_sources_9
+    handler_11 --> _build_sources_13
+    handler_11 --> _build_sources_9
+    handler_11 --> _build_sources_13
+    _build_sources_13 --> JiraSource_30
+    _build_sources_13 --> KandjiSource_38
+    _build_sources_13 --> OktaSource_45
+    handler_16 --> _build_sources_9
+    handler_16 --> _build_sources_13
+    handler_16 --> _today_12
+    handler_16 --> _build_sources_9
+    handler_16 --> _build_sources_13
+    handler_16 --> fetch_all_33
+    handler_16 --> fetch_all_41
+    handler_16 --> fetch_all_49
+    handler_16 --> transform_36
+    handler_16 --> transform_43
+    handler_16 --> transform_51
+    handler_16 --> fetch_all_33
+    handler_16 --> fetch_all_41
+    handler_16 --> fetch_all_49
+    handler_16 --> transform_36
+    handler_16 --> transform_43
+    handler_16 --> transform_51
+    handler_16 --> fetch_all_33
+    handler_16 --> fetch_all_41
+    handler_16 --> fetch_all_49
+    handler_16 --> transform_36
+    handler_16 --> transform_43
+    handler_16 --> transform_51
+    handler_16 --> raw_key_65
+    eshserviceSource_S_23 --> init___s_18
+    eshserviceSource_S_23 --> init___s_24
+    init___s_24 --> init___s_18
+    init___s_24 --> init___s_24
+    JiraSource_30 --> __init___31
+    JiraSource_30 --> __init___39
+    JiraSource_30 --> __init___46
+    __init___31 --> __init___31
+    __init___31 --> __init___39
+    __init___31 --> __init___46
+    __init___31 --> __init___31
+    __init___31 --> __init___39
+    __init___31 --> __init___46
+    fetch_all_33 --> _search_35
+    fetch_one_34 --> _get_32
+    fetch_one_34 --> _get_40
+    fetch_one_34 --> _get_47
+    fetch_one_34 --> _search_35
+    fetch_one_34 --> _get_32
+    fetch_one_34 --> _get_40
+    fetch_one_34 --> _get_47
+    fetch_one_34 --> _get_32
+    fetch_one_34 --> _get_40
+    fetch_one_34 --> _get_47
+    _search_35 --> _get_32
+    _search_35 --> _get_40
+    _search_35 --> _get_47
+    _search_35 --> _get_32
+    _search_35 --> _get_40
+    _search_35 --> _get_47
+    _search_35 --> _get_32
+    _search_35 --> _get_40
+    _search_35 --> _get_47
+    transform_36 --> _parse_ts_37
+    transform_36 --> _parse_ts_44
+    transform_36 --> _parse_ts_37
+    transform_36 --> _parse_ts_44
+    KandjiSource_38 --> __init___31
+    KandjiSource_38 --> __init___39
+    KandjiSource_38 --> __init___46
+    __init___39 --> __init___31
+    __init___39 --> __init___39
+    __init___39 --> __init___46
+    __init___39 --> __init___31
+    __init___39 --> __init___39
+    __init___39 --> __init___46
+    fetch_all_41 --> _get_32
+    fetch_all_41 --> _get_40
+    fetch_all_41 --> _get_47
+    fetch_all_41 --> _get_32
+    fetch_all_41 --> _get_40
+    fetch_all_41 --> _get_47
+    fetch_all_41 --> _get_32
+    fetch_all_41 --> _get_40
+    fetch_all_41 --> _get_47
+    fetch_one_42 --> _get_32
+    fetch_one_42 --> _get_40
+    fetch_one_42 --> _get_47
+    fetch_one_42 --> _get_32
+    fetch_one_42 --> _get_40
+    fetch_one_42 --> _get_47
+    fetch_one_42 --> _get_32
+    fetch_one_42 --> _get_40
+    fetch_one_42 --> _get_47
+    transform_43 --> _parse_ts_37
+    transform_43 --> _parse_ts_44
+    transform_43 --> _parse_ts_37
+    transform_43 --> _parse_ts_44
+    OktaSource_45 --> __init___31
+    OktaSource_45 --> __init___39
+    OktaSource_45 --> __init___46
+    __init___46 --> __init___31
+    __init___46 --> __init___39
+    __init___46 --> __init___46
+    __init___46 --> __init___31
+    __init___46 --> __init___39
+    __init___46 --> __init___46
+    _fetch_groups_48 --> _get_32
+    _fetch_groups_48 --> _get_40
+    _fetch_groups_48 --> _get_47
+    _fetch_groups_48 --> _get_32
+    _fetch_groups_48 --> _get_40
+    _fetch_groups_48 --> _get_47
+    _fetch_groups_48 --> _get_32
+    _fetch_groups_48 --> _get_40
+    _fetch_groups_48 --> _get_47
+    fetch_all_49 --> _get_32
+    fetch_all_49 --> _get_40
+    fetch_all_49 --> _get_47
+    fetch_all_49 --> _get_32
+    fetch_all_49 --> _get_40
+    fetch_all_49 --> _get_47
+    fetch_all_49 --> _get_32
+    fetch_all_49 --> _get_40
+    fetch_all_49 --> _get_47
+    fetch_all_49 --> _fetch_groups_48
+    fetch_all_49 --> _parse_next_link_52
+    fetch_one_50 --> _get_32
+    fetch_one_50 --> _get_40
+    fetch_one_50 --> _get_47
+    fetch_one_50 --> _get_32
+    fetch_one_50 --> _get_40
+    fetch_one_50 --> _get_47
+    fetch_one_50 --> _get_32
+    fetch_one_50 --> _get_40
+    fetch_one_50 --> _get_47
+    fetch_one_50 --> _fetch_groups_48
+    get_con_53 --> latest_snapshot_date_54
+    get_con_53 --> latest_snapshot_date_66
+    latest_snapshot_date_54 --> latest_snapshot_date_54
+    latest_snapshot_date_54 --> latest_snapshot_date_66
+    _live_is_fresher_than_snapshot_56 --> snapshot_key_61
+    _live_is_fresher_than_snapshot_56 --> live_key_64
+    _read_table_for_email_57 --> _read_parquet_from_s3_55
+    _read_table_for_email_57 --> _live_is_fresher_than_snapshot_56
+    _read_table_for_email_57 --> snapshot_key_61
+    _read_table_for_email_57 --> live_key_64
+    lookup_user_58 --> get_con_53
+    lookup_user_58 --> latest_snapshot_date_54
+    lookup_user_58 --> latest_snapshot_date_66
+    lookup_user_58 --> _read_table_for_email_57
+    lookup_user_58 --> latest_snapshot_date_54
+    lookup_user_58 --> latest_snapshot_date_66
+```

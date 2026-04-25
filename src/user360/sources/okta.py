@@ -25,14 +25,20 @@ class OktaSource(Source):
     @retry(stop=stop_after_attempt(5), wait=wait_exponential_jitter(initial=1, max=30))
     def _get(self, url: str, **kwargs) -> httpx.Response:
         r = self._client.get(url, **kwargs)
-        if r.status_code == 429:
-            r.raise_for_status()
         r.raise_for_status()
         return r
 
     def _fetch_groups(self, user_id: str) -> list[str]:
-        r = self._get(f"/api/v1/users/{user_id}/groups")
-        return [g["profile"]["name"] for g in r.json()]
+        """Fetch all groups for a user, following Link-header pagination."""
+        groups: list[str] = []
+        url: str | None = f"/api/v1/users/{user_id}/groups"
+        params: dict | None = None
+        while url:
+            r = self._get(url, params=params)
+            groups.extend(g["profile"]["name"] for g in r.json())
+            url = self._parse_next_link(r.headers.get("Link", ""))
+            params = None  # next URL already contains query params
+        return groups
 
     def fetch_all(self) -> Iterator[dict]:
         url = "/api/v1/users"

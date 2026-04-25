@@ -4,6 +4,9 @@
 # Per-machine Claude Code settings
 .claude/
 
+# ftm tooling state (separate tool — runtime cache, not source)
+.ftm-map/
+
 # Python
 __pycache__/
 *.py[cod]

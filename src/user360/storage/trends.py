@@ -19,6 +19,9 @@ from user360.storage import s3_layout
 def _list_snapshot_dates(s3, bucket: str, since: date | None = None) -> list[str]:
     """Return all dt=YYYY-MM-DD partition dates (real, not .staging) sorted asc.
     If `since` is given, only dates >= since are returned.
+
+    Malformed partitions (invalid calendar dates) are skipped so they cannot
+    corrupt the sorted order or be passed to downstream readers.
     """
     paginator = s3.get_paginator("list_objects_v2")
     dates: set[str] = set()
@@ -29,6 +32,8 @@ def _list_snapshot_dates(s3, bucket: str, since: date | None = None) -> list[str
                 continue
             dpart = parts[1][len("dt="):]
             if dpart.endswith(".staging"):
+                continue
+            if not s3_layout._is_valid_date(dpart):
                 continue
             dates.add(dpart)
     out = sorted(dates)

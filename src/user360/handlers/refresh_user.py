@@ -28,7 +28,9 @@ def _build_sources():
     ]
 
 
-def _refresh_one_source(src, email: str, s3, bucket: str, now: datetime) -> tuple[str, dict, list[dict]]:
+def _refresh_one_source(src, email: str, bucket: str, now: datetime) -> tuple[str, dict, list[dict]]:
+    # boto3 clients are not documented as thread-safe; create one per thread.
+    s3 = boto3.client("s3")
     try:
         raw = list(src.fetch_one(email))
         rows = [src.transform(r) for r in raw]
@@ -49,14 +51,13 @@ def handler(event: dict, context) -> dict:
     email = email.lower()
 
     bucket = os.environ["USER360_BUCKET"]
-    s3 = boto3.client("s3")
     now = datetime.now(timezone.utc)
     sources = _build_sources()
     table_to_rows: dict[str, list[dict]] = {"users": [], "tickets": [], "issues": [], "devices": []}
     statuses: dict[str, dict] = {}
 
     with ThreadPoolExecutor(max_workers=4) as pool:
-        futs = [pool.submit(_refresh_one_source, s, email, s3, bucket, now) for s in sources]
+        futs = [pool.submit(_refresh_one_source, s, email, bucket, now) for s in sources]
         for f in futs:
             name, status, rows = f.result()
             statuses[name] = status

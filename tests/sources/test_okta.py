@@ -88,3 +88,47 @@ def test_fetch_one_by_email(okta):
     assert len(rows) == 1
     assert rows[0]["profile"]["email"] == "Alice@Example.COM"
     assert rows[0]["_groups"] == ["it-team", "everyone"]
+
+
+@respx.mock
+def test_get_retries_on_429(okta, mocker):
+    """429 responses must raise HTTPStatusError so tenacity retries them.
+
+    We patch tenacity's sleep so the test doesn't actually wait.
+    """
+    mocker.patch("tenacity.nap.time.sleep")  # suppress real waits
+    route = respx.get("https://example.okta.com/api/v1/users/00u1abc/groups").mock(
+        side_effect=[
+            httpx.Response(429, headers={"Retry-After": "1"}),
+            httpx.Response(200, json=[{"profile": {"name": "it-team"}}]),
+        ]
+    )
+    # _get has stop_after_attempt(5) — two attempts succeeds here.
+    groups = okta._fetch_groups("00u1abc")
+    assert groups == ["it-team"]
+    assert route.call_count == 2
+
+
+@respx.mock
+def test_fetch_groups_paginates(okta):
+    """_fetch_groups must follow Link-header pagination, not truncate at one page."""
+    page1_groups = [{"profile": {"name": f"group-{i}"}} for i in range(5)]
+    page2_groups = [{"profile": {"name": "group-last"}}]
+
+    # Register the more-specific (with-params) route FIRST so respx first-match
+    # routing doesn't let the no-params route swallow the page-2 request.
+    respx.get(
+        "https://example.okta.com/api/v1/users/u99/groups",
+        params={"after": "c2"},
+    ).mock(return_value=httpx.Response(200, json=page2_groups))
+    respx.get("https://example.okta.com/api/v1/users/u99/groups").mock(
+        return_value=httpx.Response(
+            200,
+            json=page1_groups,
+            headers={"Link": '<https://example.okta.com/api/v1/users/u99/groups?after=c2>; rel="next"'},
+        )
+    )
+
+    groups = okta._fetch_groups("u99")
+    assert len(groups) == 6
+    assert "group-last" in groups
