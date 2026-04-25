@@ -9,6 +9,22 @@ useradd -r -s /sbin/nologin oauth2-proxy || true
 mkdir -p /opt/user360 /etc/user360
 chown user360:user360 /opt/user360
 
+# Seed env file stubs the operator must fill in (idempotent — copy if missing)
+for n in oauth2-proxy.env streamlit.env; do
+  dest=/etc/user360/$n
+  src=/opt/user360/infra/ec2/${n}.example
+  if [ ! -f "$dest" ] && [ -f "$src" ]; then
+    install -m 0600 -o root -g root "$src" "$dest"
+    echo "Seeded $dest from $src — populate it before continuing."
+  fi
+done
+
+# Refuse to proceed if env files still contain placeholders
+if grep -qE "(replace-with|your-aws-account-id|your-okta-domain|<your-)" /etc/user360/oauth2-proxy.env /etc/user360/streamlit.env 2>/dev/null; then
+  echo "ERROR: edit /etc/user360/oauth2-proxy.env and /etc/user360/streamlit.env first." >&2
+  exit 1
+fi
+
 # Caddy
 dnf install -y 'dnf-command(copr)'
 dnf copr enable -y @caddy/caddy || true
