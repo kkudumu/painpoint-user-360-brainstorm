@@ -37,3 +37,20 @@ def test_lookup_page_renders(populated):
     assert not at.exception
     # The empty state should render before any input.
     assert any("Search" in (md.value or "") for md in at.markdown) or len(at.text_input) >= 1
+
+
+def test_status_page_renders(populated):
+    import json
+    import boto3
+    s3 = boto3.client("s3", region_name="us-east-1")
+    bucket = __import__("os").environ["USER360_BUCKET"]
+    s3.put_object(
+        Bucket=bucket,
+        Key="snapshots/dt=2026-04-25/_status.json",
+        Body=json.dumps({"date": "2026-04-25", "completed_at": "2026-04-25T03:14:00+00:00",
+                         "sources": {"okta": {"ok": True, "row_count": 200, "error": None}}}).encode(),
+    )
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file("src/user360/dashboard/pages/3_Status.py", default_timeout=10)
+    at.run()
+    assert not at.exception
